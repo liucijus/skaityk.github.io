@@ -1,0 +1,92 @@
+:root {
+  --bg: #fdf6e3;
+  --ink: #2b2b2b;
+  --box: #ffffff;
+  --edge: #e0d5b8;
+  --btn: #ffd86b;
+  --btn-edge: #d9a92e;
+  --ok: #3fa65b;
+  --bad: #d9534f;
+  --letter: clamp(2.2rem, 10vw, 4rem);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Trebuchet MS", system-ui, sans-serif;
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+}
+
+main { width: 100%; max-width: 46rem; text-align: center; }
+
+header { display: flex; justify-content: space-between; align-items: center; }
+.stars { font-size: 1.6rem; font-weight: 700; }
+
+h1 { font-size: clamp(1.3rem, 5vw, 2rem); margin: .5rem 0 1rem; }
+
+.picture { font-size: clamp(5rem, 25vw, 9rem); line-height: 1.1; }
+
+.word {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4rem;
+  margin: 1rem 0 2rem;
+}
+.word span {
+  min-width: calc(var(--letter) * 1.1);
+  padding: .1em .15em;
+  font-size: var(--letter);
+  font-weight: 700;
+  background: var(--box);
+  border: 3px solid var(--edge);
+  border-radius: 14px;
+}
+.word .gap { border-style: dashed; border-color: #6aa0ff; color: transparent; }
+.word .gap.filled { color: #fff; background: var(--ok); border: 3px solid #2c7a42; }
+
+.options { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; }
+.options button {
+  width: calc(var(--letter) * 1.6);
+  height: calc(var(--letter) * 1.6);
+  font: inherit;
+  font-size: var(--letter);
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--btn);
+  border: 3px solid var(--btn-edge);
+  border-bottom-width: 7px;
+  border-radius: 18px;
+  cursor: pointer;
+}
+.options button:active { transform: translateY(3px); border-bottom-width: 4px; }
+.options button.wrong { background: #f3c4c2; border-color: var(--bad); opacity: .5; animation: shake .4s; }
+.options button.right { background: var(--ok); border-color: #2c7a42; color: #fff; }
+.options button:disabled { cursor: default; }
+
+@keyframes shake {
+  25% { transform: translateX(-8px); }
+  50% { transform: translateX(8px); }
+  75% { transform: translateX(-4px); }
+}
+
+.message { min-height: 1.6em; font-size: 1.5rem; font-weight: 700; margin: 1.5rem 0 1rem; }
+.message.ok { color: var(--ok); }
+.message.bad { color: var(--bad); }
+
+button.small, button.next {
+  font: inherit;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+}
+button.small { font-size: 1.2rem; padding: .4rem .9rem; }
+button.next { font-size: 1.6rem; padding: .7rem 2rem; }
