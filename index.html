@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skaityk!</title>
+  <meta name="description" content="Žaidimai vaikams, mokantis skaityti lietuviškai.">
+  <link rel="stylesheet" href="skaityk.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#fdf6e3">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Skaityk">
+  <meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+  <main>
+    <h1 class="logo" aria-label="Skaityk!">
+      <span>S</span><span>K</span><span>A</span><span>I</span><span>T</span><span>Y</span><span>K</span><span class="bang">!</span>
+    </h1>
+    <p class="lead">Išsirink žaidimą</p>
+
+    <!-- Add each new game as another card (and to FILES in sw.js). -->
+    <nav class="games">
+      <a class="game" href="skiemenys/index.html">
+        <img src="skiemenys/icon-192.png" alt="" width="96" height="96">
+        <span class="name">Skiemenys</span>
+        <span class="about">Sudėk žodį iš skiemenų</span>
+      </a>
+    </nav>
+
+    <button id="install" class="install" hidden>Įdiegti programėlę</button>
+  </main>
+
+  <script>
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+
+    // Offer an install button where the browser supports it (Chrome/Android).
+    let installPrompt = null;
+    const installBtn = document.getElementById("install");
+    addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      installPrompt = e;
+      installBtn.hidden = false;
+    });
+    installBtn.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installBtn.hidden = true;
+    });
+    addEventListener("appinstalled", () => { installBtn.hidden = true; });
+  </script>
+</body>
+</html>

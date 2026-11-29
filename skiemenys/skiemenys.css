@@ -1,0 +1,84 @@
+/* Builds on raides.css */
+
+/* Fit to screen: skiemenys.js sets --fit (below 1) when the game is taller
+   than the visible area. Every size is in rem or scaled vw, so shrinking the
+   root font size shrinks the whole layout uniformly. */
+:root {
+  --fit: 1;
+  font-size: calc(100% * var(--fit));
+  --syl: clamp(1.8rem, calc(8vw * var(--fit)), 3rem);
+}
+h1 { font-size: clamp(1.3rem, calc(5vw * var(--fit)), 2rem); }
+.picture { font-size: clamp(5rem, calc(25vw * var(--fit)), 9rem); }
+main { align-self: flex-start; }   /* content height, so it can be measured */
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .6rem;
+  min-height: calc(var(--syl) * 1.8 + 1.2rem);
+  padding: .6rem;
+  border-radius: 16px;
+}
+.slots { margin-top: 1rem; }
+.pool { margin-top: 1.5rem; background: rgba(0, 0, 0, .05); }
+
+.slot {
+  min-width: calc(var(--syl) * 2.6);
+  height: calc(var(--syl) * 1.8);
+  border: 3px dashed #6aa0ff;
+  border-radius: 16px;
+  background: #fff;
+  display: flex;
+}
+.slot.over, .pool.over { outline: 4px solid #6aa0ff; }
+
+.tile {
+  min-width: calc(var(--syl) * 2.6);
+  height: calc(var(--syl) * 1.8);
+  padding: 0 .4em;
+  display: grid;
+  place-items: center;
+  font-size: var(--syl);
+  font-weight: 700;
+  background: var(--btn);
+  border: 3px solid var(--btn-edge);
+  border-bottom-width: 7px;
+  border-radius: 16px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.slot .tile { margin: -3px; flex: 1; }
+.tile.ghost { opacity: .3; }
+.tile.dragging {
+  position: fixed;
+  pointer-events: none;
+  z-index: 10;
+  cursor: grabbing;
+  transform: scale(1.08);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, .25);
+}
+
+.slots.win .tile { background: var(--ok); border-color: #2c7a42; color: #fff; cursor: default; }
+.slots.wrong { animation: shake .4s; }
+.slots.wrong .tile { border-color: var(--bad); }
+
+[hidden] { display: none !important; }
+
+.toggles { display: flex; gap: .5rem; }
+#easy { background: #fff; color: var(--ink); border: 2px solid var(--ink); }
+#easy[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
+#easy[aria-pressed="true"]::before { content: "✓ "; }
+
+.left { display: flex; align-items: center; gap: .8rem; }
+.home {
+  font-size: 1.5rem;
+  line-height: 1;
+  padding: .25rem .4rem;
+  border-radius: 10px;
+  text-decoration: none;
+  background: #fff;
+  border: 2px solid var(--edge);
+}
