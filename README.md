@@ -3,6 +3,7 @@
 Žaidimai vaikams, mokantis skaityti lietuviškai.
 
 - [Skiemenys](skiemenys/) — sudėk žodį iš skiemenų.
+- [Balsės](balses/) — įrašyk trūkstamas balses į žodį, suskirstytą skiemenimis.
 
 ## Adding a game
 

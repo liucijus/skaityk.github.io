@@ -1,0 +1,64 @@
+/* Builds on ../skiemenys/raides.css */
+
+/* Fit to screen: balses.js sets --fit (below 1) when the game is taller than
+   the visible area; every size below scales with it. */
+:root {
+  --fit: 1;
+  font-size: calc(100% * var(--fit));
+  --letter: clamp(1.6rem, calc(7vw * var(--fit)), 3.2rem);
+}
+h1 { font-size: clamp(1.3rem, calc(5vw * var(--fit)), 2rem); }
+.picture { font-size: clamp(5rem, calc(25vw * var(--fit)), 9rem); }
+main { align-self: flex-start; }   /* content height, so it can be measured */
+
+/* The word: syllable groups separated by a dash. A syllable never wraps
+   inside itself, only between syllables. */
+.word.syllables { gap: .3rem .5rem; align-items: center; }
+.word .syl { display: flex; gap: .25rem; }
+.word .sep {
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: var(--letter);
+  font-weight: 700;
+  opacity: .4;
+}
+.word .syl span {
+  min-width: calc(var(--letter) * 1.1);
+  padding: .1em .15em;
+  font-size: var(--letter);
+  font-weight: 700;
+  background: var(--box);
+  border: 3px solid var(--edge);
+  border-radius: 14px;
+}
+.word .syl .gap { color: transparent; cursor: pointer; border: 3px dashed #6aa0ff; }
+.word .syl .gap.active { background: #e4eeff; border-width: 4px; animation: pulse 1.2s infinite; }
+.word .syl .gap.filled { color: #fff; background: var(--ok); border: 3px solid #2c7a42; cursor: default; }
+.word .syl .gap.miss { animation: shake .4s; border-color: var(--bad); border-style: solid; }
+.word.win .syl span { color: #fff; background: var(--ok); border-color: #2c7a42; }
+
+@keyframes pulse { 50% { border-color: #2d5fbf; } }
+
+.options { gap: .6rem; }
+.options button { width: calc(var(--letter) * 1.7); height: calc(var(--letter) * 1.7); }
+.options button.nope { animation: shake .4s; background: #f3c4c2; border-color: var(--bad); }
+
+[hidden] { display: none !important; }
+
+.toggles { display: flex; gap: .5rem; }
+#easy { background: #fff; color: var(--ink); border: 2px solid var(--ink); }
+#easy[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
+#easy[aria-pressed="true"]::before { content: "✓ "; }
+
+.left { display: flex; align-items: center; gap: .8rem; }
+.home {
+  font-size: 1.5rem;
+  line-height: 1;
+  padding: .25rem .4rem;
+  border-radius: 10px;
+  text-decoration: none;
+  background: #fff;
+  border: 2px solid var(--edge);
+}
