@@ -16,6 +16,7 @@
     { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Skiemenys", "url": "skiemenys/", "icons": [{ "src": "skiemenys/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Skiemenys", "url": "skiemenys/", "icons": [{ "src": "skiemenys/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Balsės", "url": "balses/", "icons": [{ "src": "balses/icon-192.png", "sizes": "192x192" }] }
   ]
 }
