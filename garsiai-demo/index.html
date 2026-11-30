@@ -64,6 +64,8 @@
     details { margin-top: 1.5rem; text-align: left; background: #fff; border: 2px solid var(--edge); border-radius: 14px; padding: .6rem .9rem; }
     summary { font-weight: 700; cursor: pointer; }
     .custom { display: flex; gap: .5rem; margin: .8rem 0; flex-wrap: wrap; }
+    .custom label { align-self: center; }
+    .custom select { font: inherit; font-size: 1rem; padding: .3rem; border: 2px solid var(--edge); border-radius: 10px; background: #fff; max-width: 100%; }
     .custom input { font: inherit; font-size: 1.1rem; padding: .4rem .6rem; border: 2px solid var(--edge); border-radius: 10px; flex: 1; min-width: 8rem; }
     .custom button { font: inherit; font-size: 1rem; padding: .4rem .8rem; border-radius: 10px; border: 0; background: var(--ink); color: #fff; cursor: pointer; }
     .tablewrap { overflow-x: auto; }
@@ -97,6 +99,7 @@
     <div id="target" class="target"></div>
 
     <div class="controls">
+      <button id="say" class="plain light" title="Paklausyk, kaip skamba" aria-label="Paklausyk">🔊</button>
       <button id="mic" class="mic">🎤 Skaityk</button>
       <button id="next" class="plain light">Kitas ➜</button>
     </div>
@@ -110,6 +113,17 @@
         <input id="customText" placeholder="Savas skiemuo ar žodis, pvz. KA">
         <button id="customBtn">Rodyti</button>
       </div>
+      <div class="custom">
+        <label for="voice">Balsas:</label>
+        <select id="voice"></select>
+        <label for="rate">Greitis:</label>
+        <select id="rate">
+          <option value="0.6">lėtai</option>
+          <option value="0.8" selected>vidutiniškai</option>
+          <option value="1">normaliai</option>
+        </select>
+      </div>
+      <p class="env" id="voiceInfo"></p>
       <p class="stats" id="stats"></p>
       <div class="tablewrap">
         <table>
@@ -312,12 +326,66 @@
       nextItem();
     }));
     micBtn.addEventListener("click", listen);
-    nextBtn.addEventListener("click", () => { rec?.abort(); nextItem(); });
+    nextBtn.addEventListener("click", () => { rec?.abort(); speechSynthesis?.cancel(); nextItem(); });
     $("customBtn").addEventListener("click", () => {
       const t = $("customText").value.trim();
       if (t) show(t);
     });
     $("customText").addEventListener("keydown", e => { if (e.key === "Enter") $("customBtn").click(); });
+
+    // ---------- speaking (text-to-speech) ----------
+    // Uses the device's own voices; a Lithuanian one is not always installed.
+    const sayBtn = $("say"), voiceSel = $("voice"), voiceInfo = $("voiceInfo");
+    const tts = window.speechSynthesis;
+    let voices = [];
+
+    function loadVoices() {
+      if (!tts) return;
+      const all = tts.getVoices();
+      if (!all.length) return;
+      const isLt = v => /^lt\b/i.test(v.lang);
+      voices = all.filter(isLt).concat(all.filter(v => !isLt(v)));
+      const keep = voiceSel.value;
+      voiceSel.innerHTML = "";
+      voices.forEach((v, i) => {
+        const o = document.createElement("option");
+        o.value = i;
+        o.textContent = `${v.name} (${v.lang})${v.localService ? "" : " ☁"}`;
+        voiceSel.appendChild(o);
+      });
+      const ltCount = all.filter(isLt).length;
+      if (keep && voiceSel.options[keep]) voiceSel.value = keep;
+      voiceInfo.textContent = ltCount
+        ? `Lietuviškų balsų: ${ltCount}. ☁ – reikia interneto.`
+        : "Lietuviško balso šiame įrenginyje nėra – kiti balsai skaitys netaisyklingai. " +
+          "Android: Nustatymai → Teksto keitimas kalba → įdiek lietuvių kalbą.";
+    }
+
+    function say() {
+      if (!tts) { setMessage("Šis įrenginys nemoka skaityti balsu.", "bad"); return; }
+      if (listening) return;               // the microphone would hear it
+      const v = voices[voiceSel.value];
+      if (!v) { setMessage("Šiame įrenginyje nėra balsų.", "bad"); return; }
+      tts.cancel();
+      // Lowercase, so "KA" is not spelled out as letters "K", "A".
+      const u = new SpeechSynthesisUtterance(current.toLowerCase().replace(/-/g, ""));
+      u.voice = v;
+      u.lang = v.lang;
+      u.rate = Number($("rate").value);
+      u.onstart = () => sayBtn.disabled = true;
+      u.onend = u.onerror = () => sayBtn.disabled = false;
+      tts.speak(u);
+    }
+
+    if (tts) {
+      voiceInfo.textContent = "Balsų nerasta.";
+      loadVoices();
+      tts.addEventListener?.("voiceschanged", loadVoices);
+    } else {
+      sayBtn.disabled = true;
+      voiceInfo.textContent = "Ši naršyklė nemoka skaityti balsu.";
+    }
+    sayBtn.addEventListener("click", say);
 
     setup();
     nextItem();
