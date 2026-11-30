@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skaityk garsiai — Whisper bandymas</title>
+  <link rel="icon" href="../icon-192.png" type="image/png">
+  <link rel="stylesheet" href="demo.css">
+  <style>
+    .loader { background: #fff; border: 3px solid var(--edge); border-radius: 16px; padding: 1rem; margin: .5rem 0 1rem; }
+    .loader p { margin: .3rem 0 .8rem; }
+    .bar { height: 14px; background: #f3eedf; border-radius: 7px; overflow: hidden; margin: .6rem 0 .3rem; }
+    .bar div { height: 100%; width: 0; background: var(--ok); transition: width .2s; }
+    .mic.thinking { background: var(--blue); border-color: #3d74d6; color: #fff; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a class="home" href="../index.html" title="Visi žaidimai" aria-label="Visi žaidimai">🏠</a>
+      <div class="modes" role="group" aria-label="Ką skaityti">
+        <button id="mode-easy" aria-pressed="true">Lengvi skiemenys</button>
+        <button id="mode-syl" aria-pressed="false">Skiemenys</button>
+        <button id="mode-word" aria-pressed="false">Žodžiai</button>
+      </div>
+    </header>
+
+    <h1>Perskaityk garsiai</h1>
+    <p class="note">Bandymas su Whisper: kalba atpažįstama pačiame įrenginyje, be interneto.</p>
+    <p class="switch">Kitas variantas: <a href="index.html">naršyklės atpažinimas (Chrome)</a></p>
+
+    <div id="unsupported" class="unsupported" hidden></div>
+
+    <div id="loader" class="loader">
+      <p id="loaderText">Pirmą kartą reikia atsisiųsti kalbos modelį. Vėliau jis išsaugomas naršyklėje.</p>
+      <button id="loadBtn" class="plain">Atsisiųsti modelį</button>
+      <div class="bar" id="bar" hidden><div></div></div>
+      <p class="env" id="barText"></p>
+    </div>
+
+    <div id="target" class="target"></div>
+
+    <div class="controls">
+      <button id="say" class="plain light" title="Paklausyk, kaip skamba" aria-label="Paklausyk">🔊</button>
+      <button id="mic" class="mic" disabled>🎤 Skaityk</button>
+      <button id="next" class="plain light">Kitas ➜</button>
+    </div>
+
+    <p id="message" class="message" aria-live="polite"></p>
+    <p class="controls"><button id="replay" class="plain light" hidden>▶ Mano įrašas</button></p>
+
+    <details open>
+      <summary>Ką išgirdo Whisper (tėvams)</summary>
+      <div class="custom">
+        <input id="customText" placeholder="Savas skiemuo ar žodis, pvz. KA">
+        <button id="customBtn">Rodyti</button>
+      </div>
+      <div class="custom">
+        <label for="model">Modelis:</label>
+        <select id="model">
+          <option value="onnx-community/whisper-base" data-mb="77" selected>base (~77 MB, ~4 s)</option>
+          <option value="onnx-community/whisper-small" data-mb="249">small (~250 MB, ~15 s)</option>
+        </select>
+      </div>
+      <div class="custom">
+        <label for="voice">Balsas 🔊:</label>
+        <select id="voice"></select>
+        <label for="rate">Greitis:</label>
+        <select id="rate">
+          <option value="0.6">lėtai</option>
+          <option value="0.8" selected>vidutiniškai</option>
+          <option value="1">normaliai</option>
+        </select>
+      </div>
+      <p class="env" id="voiceInfo"></p>
+      <p class="stats" id="stats"></p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Rodyta</th><th>Išgirdo</th><th>Laikas</th><th>Rezultatas</th></tr></thead>
+          <tbody id="log"></tbody>
+        </table>
+      </div>
+      <p class="custom">
+        <button id="copyLog">Kopijuoti žurnalą</button>
+        <button id="clearLog">Išvalyti</button>
+      </p>
+      <p class="env" id="env"></p>
+    </details>
+  </main>
+
+  <script src="../skiemenys/lt-syllables.js"></script>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const targetEl = $("target"), micBtn = $("mic"), nextBtn = $("next"), msgEl = $("message");
+    const logEl = $("log"), statsEl = $("stats"), modelSel = $("model"), replayBtn = $("replay");
+
+    // ---------- items to read (same as the Chrome demo) ----------
+    const VOWEL = /[AĄEĘĖIĮYOUŲŪ]/;
+    const words = LT_SYLLABLE_WORDS.map(([w]) => w);
+    const allSyl = [...new Set(words.flatMap(w => w.split("-")))];
+    const pools = {
+      easy: allSyl.filter(s => [...s].length === 2 && !VOWEL.test(s[0]) && VOWEL.test(s[1])),
+      syl: allSyl,
+      word: words,
+    };
+    let mode = "easy", current = "";
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+
+    function show(text) {
+      current = text.toUpperCase();
+      targetEl.textContent = current;
+      targetEl.className = "target" + (current.length > 4 ? " word" : "");
+      setMessage("");
+      replayBtn.hidden = true;
+    }
+    function nextItem() {
+      let t;
+      do { t = pick(pools[mode]); } while (pools[mode].length > 1 && t === current);
+      show(t);
+    }
+
+    // ---------- matching (same rules as the Chrome demo) ----------
+    const clean = s => s.toLowerCase().replace(/[^\p{L}]/gu, "");
+    const plain = s => s.normalize("NFD").replace(/\p{M}/gu, "");
+    const squash = s => s.replace(/(.)\1+/g, "$1");
+    function judge(text) {
+      const want = clean(current), wantL = squash(plain(want));
+      const heard = clean(text), heardL = squash(plain(heard));
+      if (heard === want) return "strict";
+      const parts = text.toLowerCase().split(/\s+/).map(clean).filter(Boolean).map(p => squash(plain(p)));
+      if (heardL === wantL || parts.includes(wantL)) return "lenient";
+      if (wantL.length <= 3 && (heardL.startsWith(wantL) || parts.some(p => p.startsWith(wantL)))) return "lenient";
+      if (wantL.length >= 4 && dist(heardL, wantL) <= 1) return "lenient";   // one letter off: "katėj"
+      return "none";
+    }
+    // Edit distance (insert, delete or change one letter = 1).
+    function dist(a, b) {
+      let prev = [...Array(b.length + 1).keys()];
+      for (let i = 1; i <= a.length; i++) {
+        const cur = [i];
+        for (let j = 1; j <= b.length; j++)
+          cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        prev = cur;
+      }
+      return prev[b.length];
+    }
+
+    // ---------- the model (in a worker) ----------
+    const worker = new Worker("whisper-worker.js", { type: "module" });
+    let ready = false, busy = false;
+    const files = {};                      // file -> { loaded, total } for the progress bar
+
+    function loadModel() {
+      ready = false;
+      micBtn.disabled = true;
+      $("loader").hidden = false;
+      $("loadBtn").hidden = true;
+      $("bar").hidden = false;
+      $("loaderText").textContent = "Siunčiamas modelis…";
+      for (const k in files) delete files[k];
+      worker.postMessage({ type: "load", model: modelSel.value });
+    }
+
+    worker.onmessage = ({ data }) => {
+      if (data.type === "progress") {
+        files[data.file] = data;
+        let loaded = 0, total = 0;
+        for (const f of Object.values(files)) { loaded += f.loaded || 0; total += f.total || 0; }
+        $("bar").firstElementChild.style.width = (total ? (100 * loaded / total) : 0) + "%";
+        $("barText").textContent = `${(loaded / 1e6).toFixed(0)} / ${(total / 1e6).toFixed(0)} MB`;
+      } else if (data.type === "ready") {
+        if (data.model !== modelSel.value) return;
+        ready = true;
+        $("loader").hidden = true;
+        micBtn.disabled = !canRecord;
+        try { localStorage.setItem("whisper-model", data.model); } catch {}
+      } else if (data.type === "result") {
+        busy = false;
+        micIdle();
+        handleResult(data.text, data.ms);
+      } else if (data.type === "error") {
+        busy = false;
+        micIdle();
+        setMessage(data.message, "bad");
+        $("loaderText").textContent = data.message;
+        $("loadBtn").hidden = false;
+        $("loadBtn").textContent = "Bandyti dar kartą";
+      }
+    };
+
+    $("loadBtn").addEventListener("click", loadModel);
+    modelSel.addEventListener("change", () => {
+      const mb = modelSel.selectedOptions[0].dataset.mb;
+      ready = false;
+      micBtn.disabled = true;
+      $("loader").hidden = false;
+      $("bar").hidden = true;
+      $("barText").textContent = "";
+      $("loadBtn").hidden = false;
+      $("loadBtn").textContent = `Atsisiųsti modelį (~${mb} MB)`;
+      $("loaderText").textContent = "Pasirinktas kitas modelis. Jei jis jau buvo atsisiųstas, įsikels greitai.";
+    });
+
+    // ---------- recording ----------
+    // Record until the child stops talking: wait for sound louder than the
+    // background noise, then stop after a short silence (or after MAX_MS).
+    const canRecord = !!(navigator.mediaDevices?.getUserMedia) && window.isSecureContext;
+    const MAX_MS = 5000, WAIT_MS = 4000, SILENCE_MS = 700;
+    let lastClip = null;                   // Float32Array, 16 kHz
+
+    async function record() {
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+        });
+      } catch (e) {
+        setMessage(e.name === "NotAllowedError" ? "Neleista naudoti mikrofono." : "Nepavyko įjungti mikrofono.", "bad");
+        return null;
+      }
+      const ctx = new AudioContext();
+      const src = ctx.createMediaStreamSource(stream);
+      // ScriptProcessor is old but works the same in Firefox, Chrome and Safari.
+      const proc = ctx.createScriptProcessor(4096, 1, 1);
+      const chunks = [];
+      let noise = 0, frames = 0, speechAt = -1, lastLoud = 0, t = 0;
+
+      return new Promise(resolve => {
+        const finish = gotSpeech => {
+          proc.disconnect(); src.disconnect();
+          stream.getTracks().forEach(tr => tr.stop());
+          const sr = ctx.sampleRate;
+          ctx.close();
+          if (!gotSpeech) return resolve(null);
+          // Keep a little audio before the speech started.
+          const startChunk = Math.max(0, speechAt - Math.ceil(0.25 * sr / 4096));
+          const pcm = concat(chunks.slice(startChunk));
+          resolve(resample(pcm, sr));
+        };
+        proc.onaudioprocess = e => {
+          const data = new Float32Array(e.inputBuffer.getChannelData(0));
+          chunks.push(data);
+          const ms = (t += data.length / ctx.sampleRate * 1000);
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+          const rms = Math.sqrt(sum / data.length);
+          if (frames < 3) { noise = Math.max(noise, rms); frames++; return; }   // first ~0.25 s: background level
+          const loud = rms > Math.max(0.015, noise * 3);
+          if (loud) { if (speechAt < 0) speechAt = chunks.length - 1; lastLoud = ms; }
+          if (speechAt >= 0 && ms - lastLoud > SILENCE_MS) finish(true);
+          else if (speechAt < 0 && ms > WAIT_MS) finish(false);
+          else if (ms > MAX_MS) finish(speechAt >= 0);
+        };
+        src.connect(proc);
+        proc.connect(ctx.destination);
+      });
+    }
+
+    const concat = arrs => {
+      const out = new Float32Array(arrs.reduce((n, a) => n + a.length, 0));
+      let o = 0;
+      for (const a of arrs) { out.set(a, o); o += a.length; }
+      return out;
+    };
+
+    async function resample(pcm, sr) {
+      if (sr === 16000) return pcm;
+      const off = new OfflineAudioContext(1, Math.ceil(pcm.length * 16000 / sr), 16000);
+      const buf = off.createBuffer(1, pcm.length, sr);
+      buf.copyToChannel(pcm, 0);
+      const node = off.createBufferSource();
+      node.buffer = buf;
+      node.connect(off.destination);
+      node.start();
+      return (await off.startRendering()).getChannelData(0);
+    }
+
+    function micIdle() {
+      micBtn.className = "mic";
+      micBtn.textContent = "🎤 Skaityk";
+      micBtn.disabled = !ready;
+    }
+
+    micBtn.addEventListener("click", async () => {
+      if (!ready || busy) return;
+      busy = true;
+      speechSynthesis?.cancel();
+      targetEl.classList.remove("ok", "bad");
+      setMessage("");
+      replayBtn.hidden = true;
+      micBtn.classList.add("listening");
+      micBtn.textContent = "👂 Klausau…";
+      const clip = await record();
+      if (!clip) {
+        busy = false;
+        micIdle();
+        if (!msgEl.textContent) setMessage("Nieko negirdėjau. Bandyk garsiau!", "bad");
+        return;
+      }
+      lastClip = clip;
+      replayBtn.hidden = false;
+      micBtn.className = "mic thinking";
+      micBtn.textContent = "🤔 Galvoju…";
+      micBtn.disabled = true;
+      worker.postMessage({ type: "run", audio: clip });
+    });
+
+    replayBtn.addEventListener("click", () => {
+      if (!lastClip) return;
+      const ctx = new AudioContext();
+      const buf = ctx.createBuffer(1, lastClip.length, 16000);
+      buf.copyToChannel(lastClip, 0);
+      const node = ctx.createBufferSource();
+      node.buffer = buf;
+      node.connect(ctx.destination);
+      node.onended = () => ctx.close();
+      node.start();
+    });
+
+    function handleResult(text, ms) {
+      const level = judge(text);
+      if (level === "none") {
+        targetEl.classList.remove("bad"); void targetEl.offsetWidth; targetEl.classList.add("bad");
+        setMessage("Išgirdau „" + (text || "…") + "“. Bandyk dar!", "bad");
+      } else {
+        targetEl.classList.add("ok");
+        setMessage(level === "strict" ? "Puiku! ⭐" : "Puiku! ⭐ (beveik tiksliai)", "ok");
+      }
+      addLog(text, ms, level === "strict" ? "✓ tiksliai" : level === "lenient" ? "✓ panašiai" : "✗", level === "none" ? "miss" : "hit");
+    }
+
+    // ---------- log ----------
+    const log = [];
+    function addLog(text, ms, result, cls) {
+      const model = modelSel.value.split("/").pop();
+      log.push({ shown: current, heard: text, ms, model, result });
+      const tr = document.createElement("tr");
+      [current, text || "∅", (ms / 1000).toFixed(1) + " s", result].forEach((v, i) => {
+        const td = document.createElement("td");
+        td.textContent = v;
+        if (i === 3) td.className = cls;
+        tr.appendChild(td);
+      });
+      logEl.prepend(tr);
+      const hits = log.filter(l => l.result.startsWith("✓")).length;
+      statsEl.textContent = `Atpažinta ${hits} iš ${log.length}`;
+    }
+    $("copyLog").addEventListener("click", async () => {
+      const text = log.map(l => `${l.shown}\t${l.heard}\t${l.ms} ms\t${l.model}\t${l.result}`).join("\n") +
+        "\n\n" + $("env").textContent;
+      try { await navigator.clipboard.writeText(text); setMessage("Nukopijuota.", "ok"); }
+      catch { setMessage("Nepavyko nukopijuoti.", "bad"); }
+    });
+    $("clearLog").addEventListener("click", () => { log.length = 0; logEl.innerHTML = ""; statsEl.textContent = ""; });
+
+    // ---------- speaking (same as the Chrome demo) ----------
+    const sayBtn = $("say"), voiceSel = $("voice"), voiceInfo = $("voiceInfo");
+    const tts = window.speechSynthesis;
+    let voices = [];
+    function loadVoices() {
+      const all = tts.getVoices();
+      if (!all.length) return;
+      const isLt = v => /^lt\b/i.test(v.lang);
+      voices = all.filter(isLt).concat(all.filter(v => !isLt(v)));
+      const keep = voiceSel.value;
+      voiceSel.innerHTML = "";
+      voices.forEach((v, i) => {
+        const o = document.createElement("option");
+        o.value = i;
+        o.textContent = `${v.name} (${v.lang})${v.localService ? "" : " ☁"}`;
+        voiceSel.appendChild(o);
+      });
+      if (keep && voiceSel.options[keep]) voiceSel.value = keep;
+      const lt = all.filter(isLt).length;
+      voiceInfo.textContent = lt ? `Lietuviškų balsų: ${lt}. ☁ – reikia interneto.`
+        : "Lietuviško balso šiame įrenginyje nėra – kiti balsai skaitys netaisyklingai.";
+    }
+    function say() {
+      if (busy) return;
+      const v = voices[voiceSel.value];
+      if (!tts || !v) { setMessage("Šiame įrenginyje nėra balsų.", "bad"); return; }
+      tts.cancel();
+      const u = new SpeechSynthesisUtterance(current.toLowerCase().replace(/-/g, ""));
+      u.voice = v; u.lang = v.lang; u.rate = Number($("rate").value);
+      tts.speak(u);
+    }
+    if (tts) {
+      voiceInfo.textContent = "Balsų nerasta.";
+      loadVoices();
+      tts.addEventListener?.("voiceschanged", loadVoices);
+    } else {
+      sayBtn.disabled = true;
+      voiceInfo.textContent = "Ši naršyklė nemoka skaityti balsu.";
+    }
+    sayBtn.addEventListener("click", say);
+
+    // ---------- UI ----------
+    function setMessage(text, kind = "") { msgEl.textContent = text; msgEl.className = "message " + kind; }
+
+    const modeBtns = { easy: $("mode-easy"), syl: $("mode-syl"), word: $("mode-word") };
+    Object.entries(modeBtns).forEach(([m, b]) => b.addEventListener("click", () => {
+      mode = m;
+      Object.entries(modeBtns).forEach(([k, x]) => x.setAttribute("aria-pressed", k === m));
+      nextItem();
+    }));
+    nextBtn.addEventListener("click", () => { tts?.cancel(); nextItem(); });
+    $("customBtn").addEventListener("click", () => { const t = $("customText").value.trim(); if (t) show(t); });
+    $("customText").addEventListener("keydown", e => { if (e.key === "Enter") $("customBtn").click(); });
+
+    $("env").textContent = "Naršyklė: " + navigator.userAgent +
+      " · Saugus ryšys: " + (window.isSecureContext ? "taip" : "NE");
+    if (!canRecord) {
+      const el = $("unsupported");
+      el.textContent = window.isSecureContext ? "Ši naršyklė neleidžia naudoti mikrofono."
+        : "Mikrofonas veikia tik per https:// (arba localhost).";
+      el.hidden = false;
+    }
+
+    // Remember the model; if it was downloaded before, load it straight away.
+    let saved = null;
+    try { saved = localStorage.getItem("whisper-model"); } catch {}
+    if (saved && [...modelSel.options].some(o => o.value === saved)) {
+      modelSel.value = saved;
+      loadModel();
+    } else {
+      $("loadBtn").textContent = `Atsisiųsti modelį (~${modelSel.selectedOptions[0].dataset.mb} MB)`;
+    }
+
+    nextItem();
+  })();
+  </script>
+</body>
+</html>
