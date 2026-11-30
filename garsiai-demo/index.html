@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skaityk garsiai — bandymas</title>
+  <link rel="icon" href="../icon-192.png" type="image/png">
+  <style>
+    :root {
+      --bg: #fdf6e3; --ink: #2b2b2b; --edge: #e0d5b8;
+      --btn: #ffd86b; --btn-edge: #d9a92e; --ok: #3fa65b; --bad: #d9534f; --blue: #6aa0ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+      font-family: "Trebuchet MS", system-ui, sans-serif;
+      display: flex; justify-content: center; padding: 1rem;
+    }
+    main { width: 100%; max-width: 40rem; text-align: center; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .home { font-size: 1.5rem; line-height: 1; padding: .25rem .4rem; border-radius: 10px;
+            text-decoration: none; background: #fff; border: 2px solid var(--edge); }
+    .modes { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
+    .modes button { white-space: nowrap; }
+    .modes button { font: inherit; font-size: 1.05rem; padding: .35rem .8rem; border-radius: 10px;
+                    border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+    .modes button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+    h1 { font-size: clamp(1.2rem, 5vw, 1.7rem); margin: .8rem 0 .3rem; }
+    .note { margin: 0 0 1rem; opacity: .7; }
+
+    .target {
+      display: inline-block; margin: .5rem 0 1rem; padding: .15em .5em;
+      font-size: clamp(3rem, 16vw, 6rem); font-weight: 700; letter-spacing: .03em;
+      background: #fff; border: 4px solid var(--edge); border-bottom-width: 9px; border-radius: 22px;
+      transition: background .2s, border-color .2s, color .2s;
+    }
+    .target.word { font-size: clamp(2.2rem, 11vw, 4.5rem); }
+    .target.ok { background: var(--ok); border-color: #2c7a42; color: #fff; }
+    .target.bad { animation: shake .4s; border-color: var(--bad); }
+    @keyframes shake { 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-4px); } }
+
+    .controls { display: flex; justify-content: center; gap: .8rem; flex-wrap: wrap; }
+    .mic {
+      font: inherit; font-size: 1.6rem; font-weight: 700; padding: .7rem 1.6rem;
+      background: var(--btn); color: var(--ink);
+      border: 3px solid var(--btn-edge); border-bottom-width: 7px; border-radius: 18px; cursor: pointer;
+    }
+    .mic:active { transform: translateY(3px); border-bottom-width: 4px; }
+    .mic.listening { background: var(--bad); border-color: #a33b38; color: #fff; animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(217, 83, 79, .25); } }
+    .plain { font: inherit; font-size: 1.2rem; padding: .6rem 1.1rem; border: 0; border-radius: 12px;
+             background: var(--ink); color: #fff; cursor: pointer; }
+    .plain.light { background: #fff; color: var(--ink); border: 2px solid var(--ink); }
+    button:disabled { opacity: .4; cursor: default; }
+
+    .message { min-height: 1.6em; font-size: 1.5rem; font-weight: 700; margin: 1rem 0 .5rem; }
+    .message.ok { color: var(--ok); }
+    .message.bad { color: var(--bad); }
+    .interim { min-height: 1.4em; font-size: 1.2rem; opacity: .6; font-style: italic; }
+
+    .unsupported { background: #fff; border: 3px solid var(--bad); border-radius: 16px; padding: 1rem; margin: 1rem 0; text-align: left; }
+
+    details { margin-top: 1.5rem; text-align: left; background: #fff; border: 2px solid var(--edge); border-radius: 14px; padding: .6rem .9rem; }
+    summary { font-weight: 700; cursor: pointer; }
+    .custom { display: flex; gap: .5rem; margin: .8rem 0; flex-wrap: wrap; }
+    .custom input { font: inherit; font-size: 1.1rem; padding: .4rem .6rem; border: 2px solid var(--edge); border-radius: 10px; flex: 1; min-width: 8rem; }
+    .custom button { font: inherit; font-size: 1rem; padding: .4rem .8rem; border-radius: 10px; border: 0; background: var(--ink); color: #fff; cursor: pointer; }
+    .tablewrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+    th, td { text-align: left; padding: .35rem .4rem; border-bottom: 1px solid var(--edge); vertical-align: top; }
+    td.hit { color: var(--ok); font-weight: 700; }
+    td.miss { color: var(--bad); font-weight: 700; }
+    .alts span { display: inline-block; margin: 0 .3rem .2rem 0; padding: 0 .35rem; border-radius: 6px; background: #f3eedf; }
+    .alts span.match { background: #cfe9d6; }
+    .stats { margin: .5rem 0; font-weight: 700; }
+    .env { font-size: .85rem; opacity: .7; word-break: break-word; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a class="home" href="../index.html" title="Visi žaidimai" aria-label="Visi žaidimai">🏠</a>
+      <div class="modes" role="group" aria-label="Ką skaityti">
+        <button id="mode-easy" aria-pressed="true">Lengvi skiemenys</button>
+        <button id="mode-syl" aria-pressed="false">Skiemenys</button>
+        <button id="mode-word" aria-pressed="false">Žodžiai</button>
+      </div>
+    </header>
+
+    <h1>Perskaityk garsiai</h1>
+    <p class="note">Bandymas: ar telefonas atpažįsta, ką perskaitei?</p>
+
+    <div id="unsupported" class="unsupported" hidden></div>
+
+    <div id="target" class="target"></div>
+
+    <div class="controls">
+      <button id="mic" class="mic">🎤 Skaityk</button>
+      <button id="next" class="plain light">Kitas ➜</button>
+    </div>
+
+    <p id="message" class="message" aria-live="polite"></p>
+    <p id="interim" class="interim"></p>
+
+    <details id="details" open>
+      <summary>Ką išgirdo telefonas (tėvams)</summary>
+      <div class="custom">
+        <input id="customText" placeholder="Savas skiemuo ar žodis, pvz. KA">
+        <button id="customBtn">Rodyti</button>
+      </div>
+      <p class="stats" id="stats"></p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Rodyta</th><th>Išgirdo (variantai)</th><th>Rezultatas</th></tr></thead>
+          <tbody id="log"></tbody>
+        </table>
+      </div>
+      <p class="custom">
+        <button id="copyLog">Kopijuoti žurnalą</button>
+        <button id="clearLog">Išvalyti</button>
+      </p>
+      <p class="env" id="env"></p>
+    </details>
+  </main>
+
+  <script src="../skiemenys/lt-syllables.js"></script>
+  <script>
+  (() => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const LISTEN_MS = 7000;            // give up if nothing is heard
+
+    const $ = id => document.getElementById(id);
+    const targetEl = $("target"), micBtn = $("mic"), nextBtn = $("next");
+    const msgEl = $("message"), interimEl = $("interim"), logEl = $("log"), statsEl = $("stats");
+
+    // ---------- items to read ----------
+    const words = LT_SYLLABLE_WORDS.map(([w]) => w);
+    const allSyl = [...new Set(words.flatMap(w => w.split("-")))];
+    // Easy: consonant + vowel, like KA, TĖ, MU.
+    const easySyl = allSyl.filter(s => [...s].length === 2 && !/[AĄEĘĖIĮYOUŲŪ]/.test(s[0]) && /[AĄEĘĖIĮYOUŲŪ]/.test(s[1]));
+    const pools = {
+      easy: easySyl,
+      syl: allSyl,
+      word: words,
+    };
+    let mode = "easy";
+    let current = "";                  // what is shown, e.g. "KA" or "KA-TĖ"
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+
+    function show(text) {
+      current = text.toUpperCase();
+      targetEl.textContent = current;
+      targetEl.className = "target" + (current.length > 4 ? " word" : "");
+      setMessage("");
+      interimEl.textContent = "";
+    }
+    function nextItem() {
+      let t;
+      do { t = pick(pools[mode]); } while (pools[mode].length > 1 && t === current);
+      show(t);
+    }
+
+    // ---------- matching ----------
+    // Strict: same letters (ignoring case, spaces, punctuation).
+    // Lenient: also ignore diacritics, doubled letters, and accept a guess
+    // that starts with the target ("ka" heard as "kad").
+    const clean = s => s.toLowerCase().replace(/[^\p{L}]/gu, "");
+    const plain = s => s.normalize("NFD").replace(/\p{M}/gu, "");
+    const squash = s => s.replace(/(.)\1+/g, "$1");
+
+    function judge(alts) {
+      const want = clean(current);
+      const wantL = squash(plain(want));
+      for (const a of alts) {
+        const heard = clean(a);
+        if (heard === want) return { level: "strict", alt: a };
+      }
+      for (const a of alts) {
+        const heard = clean(a);
+        const heardL = squash(plain(heard));
+        // also each separate word in the guess ("ka ka" or "tai ka")
+        const parts = a.toLowerCase().split(/\s+/).map(clean).filter(Boolean).map(p => squash(plain(p)));
+        if (heardL === wantL || parts.includes(wantL)) return { level: "lenient", alt: a };
+        if (wantL.length <= 3 && (heardL.startsWith(wantL) || parts.some(p => p.startsWith(wantL)) ))
+          return { level: "lenient", alt: a };
+      }
+      return { level: "none", alt: null };
+    }
+
+    // ---------- recognition ----------
+    let rec = null, listening = false, gotResult = false, timer = 0;
+
+    function setup() {
+      $("env").textContent = "Naršyklė: " + navigator.userAgent +
+        " · Saugus ryšys: " + (window.isSecureContext ? "taip" : "NE");
+      if (!SR) {
+        unsupported("Ši naršyklė nemoka atpažinti kalbos. Pabandyk Chrome naršyklę Android telefone ar kompiuteryje.");
+        return;
+      }
+      if (!window.isSecureContext) {
+        unsupported("Mikrofonas veikia tik per https:// (arba localhost).");
+        return;
+      }
+    }
+
+    function unsupported(text) {
+      const el = $("unsupported");
+      el.textContent = text;
+      el.hidden = false;
+      micBtn.disabled = true;
+    }
+
+    function listen() {
+      if (listening) { rec?.stop(); return; }
+      rec = new SR();
+      rec.lang = "lt-LT";
+      rec.continuous = false;
+      rec.interimResults = true;
+      rec.maxAlternatives = 5;
+      gotResult = false;
+
+      rec.onstart = () => {
+        listening = true;
+        micBtn.classList.add("listening");
+        micBtn.textContent = "👂 Klausau…";
+        targetEl.classList.remove("ok", "bad");
+        setMessage("");
+        interimEl.textContent = "";
+        timer = setTimeout(() => rec.stop(), LISTEN_MS);
+      };
+      rec.onresult = e => {
+        const r = e.results[e.results.length - 1];
+        if (!r.isFinal) { interimEl.textContent = r[0].transcript; return; }
+        gotResult = true;
+        const alts = [...r].map(x => ({ text: x.transcript.trim(), conf: x.confidence }));
+        handleResult(alts);
+      };
+      rec.onerror = e => {
+        const why = {
+          "not-allowed": "Neleista naudoti mikrofono. Leisk naršyklės nustatymuose.",
+          "service-not-allowed": "Kalbos atpažinimas neleidžiamas šiame įrenginyje.",
+          "no-speech": "Nieko negirdėjau. Bandyk garsiau!",
+          "audio-capture": "Nerastas mikrofonas.",
+          "network": "Reikia interneto ryšio.",
+          "language-not-supported": "Lietuvių kalba nepalaikoma šioje naršyklėje.",
+          "aborted": "",
+        }[e.error] ?? ("Klaida: " + e.error);
+        if (why) setMessage(why, "bad");
+        if (e.error !== "no-speech" && e.error !== "aborted") addLog([], "klaida: " + e.error, "miss");
+        gotResult = true;
+      };
+      rec.onend = () => {
+        clearTimeout(timer);
+        listening = false;
+        micBtn.classList.remove("listening");
+        micBtn.textContent = "🎤 Skaityk";
+        interimEl.textContent = "";
+        if (!gotResult) setMessage("Nieko negirdėjau. Bandyk dar!", "bad");
+      };
+      try { rec.start(); } catch (err) { setMessage("Nepavyko įjungti mikrofono: " + err.message, "bad"); }
+    }
+
+    function handleResult(alts) {
+      const { level, alt } = judge(alts.map(a => a.text));
+      if (level === "none") {
+        targetEl.classList.remove("bad"); void targetEl.offsetWidth; targetEl.classList.add("bad");
+        setMessage("Išgirdau „" + (alts[0]?.text || "…") + "“. Bandyk dar!", "bad");
+      } else {
+        targetEl.classList.add("ok");
+        setMessage(level === "strict" ? "Puiku! ⭐" : "Puiku! ⭐ (beveik tiksliai)", "ok");
+      }
+      addLog(alts, level === "strict" ? "✓ tiksliai" : level === "lenient" ? "✓ panašiai" : "✗", level === "none" ? "miss" : "hit", alt);
+    }
+
+    // ---------- log ----------
+    const log = [];
+    function addLog(alts, result, cls, matched) {
+      log.push({ shown: current, heard: alts.map(a => a.text), result });
+      const tr = document.createElement("tr");
+      const td1 = document.createElement("td"); td1.textContent = current;
+      const td2 = document.createElement("td"); td2.className = "alts";
+      alts.forEach(a => {
+        const s = document.createElement("span");
+        s.textContent = (a.text || "∅") + (a.conf ? " " + Math.round(a.conf * 100) + "%" : "");
+        if (a.text === matched) s.className = "match";
+        td2.appendChild(s);
+      });
+      const td3 = document.createElement("td"); td3.textContent = result; td3.className = cls;
+      tr.append(td1, td2, td3);
+      logEl.prepend(tr);
+      const hits = log.filter(l => l.result.startsWith("✓")).length;
+      statsEl.textContent = `Atpažinta ${hits} iš ${log.length}`;
+    }
+
+    $("copyLog").addEventListener("click", async () => {
+      const text = log.map(l => `${l.shown}\t${l.heard.join(" | ")}\t${l.result}`).join("\n") +
+        "\n\n" + $("env").textContent;
+      try { await navigator.clipboard.writeText(text); setMessage("Nukopijuota.", "ok"); }
+      catch { setMessage("Nepavyko nukopijuoti.", "bad"); }
+    });
+    $("clearLog").addEventListener("click", () => { log.length = 0; logEl.innerHTML = ""; statsEl.textContent = ""; });
+
+    // ---------- UI ----------
+    function setMessage(text, kind = "") { msgEl.textContent = text; msgEl.className = "message " + kind; }
+
+    const modeBtns = { easy: $("mode-easy"), syl: $("mode-syl"), word: $("mode-word") };
+    Object.entries(modeBtns).forEach(([m, b]) => b.addEventListener("click", () => {
+      mode = m;
+      Object.entries(modeBtns).forEach(([k, x]) => x.setAttribute("aria-pressed", k === m));
+      nextItem();
+    }));
+    micBtn.addEventListener("click", listen);
+    nextBtn.addEventListener("click", () => { rec?.abort(); nextItem(); });
+    $("customBtn").addEventListener("click", () => {
+      const t = $("customText").value.trim();
+      if (t) show(t);
+    });
+    $("customText").addEventListener("keydown", e => { if (e.key === "Enter") $("customBtn").click(); });
+
+    setup();
+    nextItem();
+  })();
+  </script>
+</body>
+</html>
