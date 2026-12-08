@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Įrašyk trūkstamas balses</title>
   <link rel="stylesheet" href="../skiemenys/raides.css">
+  <link rel="stylesheet" href="../zvaigzdes.css">
   <link rel="stylesheet" href="balses.css">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#fdf6e3">
@@ -18,7 +19,7 @@
     <header>
       <div class="left">
         <a class="home" href="../index.html" title="Visi žaidimai" aria-label="Visi žaidimai">🏠</a>
-        <div class="stars" aria-label="Taškai">⭐ <span id="score">0</span></div>
+        <div id="stars" class="stars"></div>
       </div>
       <div class="toggles">
         <button id="easy" class="small" aria-pressed="false" title="Tik skiemenys iš 2 raidžių">Lengvi žodžiai</button>
@@ -38,6 +39,7 @@
   </main>
 
   <script src="../skiemenys/lt-syllables.js"></script>
+  <script src="../zvaigzdes.js"></script>
   <script src="balses.js"></script>
   <script>
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" });
