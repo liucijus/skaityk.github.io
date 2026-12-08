@@ -30,7 +30,7 @@ const LT_SYLLABLE_WORDS = [
   ["BEŽ-DŽIO-NĖ", "🐒"], ["DRAM-BLYS", "🐘"], ["LIŪ-TAS", "🦁"], ["TIG-RAS", "🐯"],
   ["ZEB-RAS", "🦓"], ["PIN-GVI-NAS", "🐧"], ["KUP-RA-NU-GA-RIS", "🐫"], ["KRO-KO-DI-LAS", "🐊"],
   ["VĖŽ-LYS", "🐢"], ["BAN-GI-NIS", "🐳"], ["DEL-FI-NAS", "🐬"], ["AŠ-TUON-KO-JIS", "🐙"],
-  ["VO-RAS", "🕷️"], ["SKRUZ-DĖ-LĖ", "🐜"], ["DRA-KO-NAS", "🐉"], ["VIEN-RA-GIS", "🦄"],
+  ["VO-RAS", "🕷️"], ["SKRUZ-DĖ-LĖ", "🐜"], ["DRA-KO-NAS", "🐉"], ["VIE-NA-RA-GIS", "🦄"],
   ["AR-BŪ-ZAS", "🍉"], ["VY-NUO-GĖS", "🍇"], ["CIT-RI-NA", "🍋"], ["A-PEL-SI-NAS", "🍊"],
   ["PO-MI-DO-RAS", "🍅"], ["A-GUR-KAS", "🥒"], ["BUL-VĖ", "🥔"], ["SVO-GŪ-NAS", "🧅"],
   ["GRY-BAS", "🍄"], ["LE-DAI", "🍦"], ["SAU-SAI-NIS", "🍪"], ["KIAU-ŠI-NIS", "🥚"],
