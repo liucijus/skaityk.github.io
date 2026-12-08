@@ -44,4 +44,42 @@ const LT_SYLLABLE_WORDS = [
   ["KA-RA-LIE-NĖ", "👸"], ["VAI-DUO-KLIS", "👻"], ["RO-BO-TAS", "🤖"], ["SE-NE-LIS", "👴"],
   ["MO-ČIU-TĖ", "👵"], ["KŪ-DI-KIS", "👶"], ["KREP-ŠI-NIS", "🏀"], ["BŪG-NAS", "🥁"],
   ["SMUI-KAS", "🎻"], ["PLA-NE-TA", "🪐"],
+  // More words.
+  // Animals
+  ["ŠU-NIU-KAS", "🐶"], ["A-VIS", "🐑"], ["E-ŽYS", "🦔"], ["EL-NIAS", "🦌"],
+  ["BE-BRAS", "🦫"], ["KRA-BAS", "🦀"], ["KRE-VE-TĖ", "🦐"], ["RY-KLYS", "🦈"],
+  ["GAI-DYS", "🐓"], ["VIŠ-ČIU-KAS", "🐤"], ["FLA-MIN-GAS", "🦩"], ["GUL-BĖ", "🦢"],
+  ["E-RE-LIS", "🦅"], ["KO-A-LA", "🐨"], ["PAN-DA", "🐼"], ["KEN-GŪ-RA", "🦘"],
+  ["HI-PO-PO-TA-MAS", "🦛"], ["RA-GA-NO-SIS", "🦏"], ["BO-RU-ŽĖ", "🐞"], ["SLIE-KAS", "🪱"],
+  ["UO-DAS", "🦟"], ["VĖ-ŽYS", "🦞"], ["O-RAN-GU-TA-NAS", "🦧"], ["LE-O-PAR-DAS", "🐆"],
+  ["KA-LA-KU-TAS", "🦃"], ["PE-LY-TĖ", "🐁"], ["DI-NO-ZAU-RAS", "🦕"],
+  // Food
+  ["KI-VI", "🥝"], ["MAN-GAS", "🥭"], ["KO-KO-SAS", "🥥"], ["A-NA-NA-SAS", "🍍"],
+  ["MO-LIŪ-GAS", "🎃"], ["KU-KU-RŪ-ZAS", "🌽"], ["PI-PI-RAS", "🌶️"], ["ČES-NA-KAS", "🧄"],
+  ["BLY-NAI", "🥞"], ["ME-DUS", "🍯"], ["SVIES-TAS", "🧈"], ["SAL-DAI-NIS", "🍬"],
+  ["ŠO-KO-LA-DAS", "🍫"], ["DEŠ-RE-LĖ", "🌭"], ["SRIU-BA", "🍲"], ["AR-BA-TA", "🍵"],
+  ["SUL-TYS", "🧃"], ["MA-KA-RO-NAI", "🍝"],
+  // Home and things
+  ["LEM-PA", "💡"], ["ŽVA-KĖ", "🕯️"], ["DU-RYS", "🚪"], ["LAN-GAS", "🪟"],
+  ["PEI-LIS", "🔪"], ["ŠAUK-ŠTAS", "🥄"], ["ŠA-KU-TĖ", "🍴"], ["ŠLUO-TA", "🧹"],
+  ["MUI-LAS", "🧼"], ["MEŠ-KIU-KAS", "🧸"], ["LĖK-ŠTĖ", "🍽️"], ["LU-PA", "🔍"],
+  ["TE-LE-VI-ZO-RIUS", "📺"], ["LAIŠ-KAS", "✉️"], ["LI-NIUO-TĖ", "📏"], ["PIE-ŠI-NYS", "🖼️"],
+  ["DĖ-LIO-NĖ", "🧩"], ["KAU-LIU-KAS", "🎲"],
+  // People
+  ["KLOU-NAS", "🤡"], ["KA-RA-LIUS", "🤴"], ["KOS-MO-NAU-TAS", "🧑‍🚀"], ["DAI-LI-NIN-KAS", "🧑‍🎨"],
+  ["MO-KY-TO-JA", "👩‍🏫"], ["RA-GA-NA", "🧙‍♀️"],
+  // Transport
+  ["MO-TO-CI-KLAS", "🏍️"], ["PA-RA-ŠIU-TAS", "🪂"], ["TRAM-VA-JUS", "🚋"], ["TAK-SI", "🚕"],
+  ["PAS-PIR-TU-KAS", "🛴"], ["RIED-LEN-TĖ", "🛹"], ["VA-GO-NAS", "🚃"], ["KA-NO-JA", "🛶"],
+  // Music and sport
+  ["PIA-NI-NAS", "🎹"], ["TRI-MI-TAS", "🎺"], ["MI-KRO-FO-NAS", "🎤"], ["TE-NI-SAS", "🎾"],
+  ["SLI-DĖS", "🎿"], ["MEŠ-KE-RĖ", "🎣"], ["ME-DA-LIS", "🏅"], ["KA-RU-SE-LĖ", "🎠"],
+  // Body
+  ["PIR-ŠTAS", "☝️"], ["LIE-ŽU-VIS", "👅"], ["SME-GE-NYS", "🧠"], ["KAU-LAS", "🦴"],
+  ["RAU-MUO", "💪"],
+  // Nature and places
+  ["RA-MU-NĖ", "🌼"], ["PAL-MĖ", "🌴"], ["KAŠ-TO-NAS", "🌰"], ["U-PĖ", "🏞️"],
+  ["VUL-KA-NAS", "🌋"], ["AK-MUO", "🪨"], ["LIE-TUS", "🌧️"], ["VĖ-JAS", "💨"],
+  ["ŽVAIGŽ-DĖ", "⭐"], ["PI-LIS", "🏰"], ["BAŽ-NY-ČIA", "⛪"], ["LI-GO-NI-NĖ", "🏥"],
+  ["TIL-TAS", "🌉"], ["PA-LA-PI-NĖ", "⛺"],
 ];
