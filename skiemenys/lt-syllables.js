@@ -54,7 +54,7 @@ const LT_SYLLABLE_WORDS = [
   ["UO-DAS", "🦟"], ["VĖ-ŽYS", "🦞"], ["O-RAN-GU-TA-NAS", "🦧"], ["LE-O-PAR-DAS", "🐆"],
   ["KA-LA-KU-TAS", "🦃"], ["PE-LY-TĖ", "🐁"], ["DI-NO-ZAU-RAS", "🦕"],
   // Food
-  ["KI-VI", "🥝"], ["MAN-GAS", "🥭"], ["KO-KO-SAS", "🥥"], ["A-NA-NA-SAS", "🍍"],
+  ["KI-VIS", "🥝"], ["MAN-GAS", "🥭"], ["KO-KO-SAS", "🥥"], ["A-NA-NA-SAS", "🍍"],
   ["MO-LIŪ-GAS", "🎃"], ["KU-KU-RŪ-ZAS", "🌽"], ["PI-PI-RAS", "🌶️"], ["ČES-NA-KAS", "🧄"],
   ["BLY-NAI", "🥞"], ["ME-DUS", "🍯"], ["SVIES-TAS", "🧈"], ["SAL-DAI-NIS", "🍬"],
   ["ŠO-KO-LA-DAS", "🍫"], ["DEŠ-RE-LĖ", "🌭"], ["SRIU-BA", "🍲"], ["AR-BA-TA", "🍵"],
