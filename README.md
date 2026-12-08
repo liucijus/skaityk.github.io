@@ -11,3 +11,7 @@
    service worker: `navigator.serviceWorker.register("../sw.js", { scope: "../" })`.
 2. Add a card to `index.html` (and a shortcut to `manifest.webmanifest`).
 3. List the game's files in `FILES` in `sw.js` and bump `VERSION`.
+4. For stars and levels, include `../zvaigzdes.css` and `../zvaigzdes.js`, put
+   `<div id="stars" class="stars"></div>` in the header and call
+   `createStars({ game, onNewRound })`: `stars.right()` when a word is solved,
+   `stars.wrong()` on a mistake, and ignore input while `stars.locked`.

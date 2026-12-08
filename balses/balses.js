@@ -13,7 +13,6 @@
   const optionsEl = document.getElementById("options");
   const pictureEl = document.getElementById("picture");
   const msgEl = document.getElementById("message");
-  const scoreEl = document.getElementById("score");
   const nextBtn = document.getElementById("next");
   const caseBtn = document.getElementById("case");
   const easyBtn = document.getElementById("easy");
@@ -22,7 +21,7 @@
   let gaps = [];      // the gap letter objects, in reading order
   let active = 0;     // index into gaps
   let options = [];   // vowel letters offered
-  let solved = false, firstTry = true, score = 0, lastWord = "";
+  let solved = false, lastWord = "";
   let lower = false, easy = false;
   try {
     lower = localStorage.getItem("raides-lower") === "1";
@@ -71,7 +70,6 @@
 
     active = 0;
     solved = false;
-    firstTry = true;
     nextBtn.hidden = true;
     setMessage("");
     fitK = 1;
@@ -164,11 +162,11 @@
   // ---------- play ----------
 
   function choose(v) {
-    if (solved) return;
+    if (solved || stars.locked) return;
     const gap = gaps[active];
     if (v !== gap.ch) {
-      firstTry = false;
       setMessage(pick(RETRY), "bad");
+      stars.wrong();
       flash(optionsEl.querySelector(`[data-v="${v}"]`), "nope");
       flash(wordEl.querySelector(`[data-gap="${active}"]`), "miss");
       return;
@@ -179,12 +177,12 @@
     const next = [...gaps.keys()].map(k => (active + 1 + k) % gaps.length).find(k => !gaps[k].filled);
     if (next === undefined) {
       solved = true;
-      if (firstTry) score++;
-      scoreEl.textContent = score;
       setMessage(pick(PRAISE), "ok");
       render();
-      nextBtn.hidden = false;
-      nextBtn.focus();
+      if (!stars.right()) {                // a win shows its own screen
+        nextBtn.hidden = false;
+        nextBtn.focus();
+      }
     } else {
       active = next;
       render();
@@ -218,7 +216,7 @@
   document.addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (solved) {
-      if (e.key === "Enter" && document.activeElement !== nextBtn) newRound();
+      if (e.key === "Enter" && !nextBtn.hidden && document.activeElement !== nextBtn) newRound();
       return;
     }
     const k = e.key.toUpperCase();
@@ -238,5 +236,6 @@
     newRound();
   });
   nextBtn.addEventListener("click", newRound);
+  const stars = createStars({ game: "balses", onNewRound: newRound });
   newRound();
 })();

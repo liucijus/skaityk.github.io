@@ -1,12 +1,11 @@
 (() => {
   const PRAISE = ["Šaunuolė!", "Puiku!", "Teisingai!", "Labai gerai!", "Super!"];
-  const RETRY = ["Bandyk dar!", "Beveik! Pabandyk sukeisti.", "Dar ne visai, bandyk dar."];
+  const RETRY = ["Bandyk dar!", "Ne visai. Pagalvok!", "Dar ne visai, pagalvok."];
 
   const slotsEl = document.getElementById("slots");
   const poolEl = document.getElementById("pool");
   const pictureEl = document.getElementById("picture");
   const msgEl = document.getElementById("message");
-  const scoreEl = document.getElementById("score");
   const nextBtn = document.getElementById("next");
   const caseBtn = document.getElementById("case");
   const easyBtn = document.getElementById("easy");
@@ -15,7 +14,7 @@
   let tiles = [];   // [{ id, text }]
   let slots = [];   // slots[i] = tile id or null
   let pool = [];    // tile ids in display order
-  let solved = false, firstTry = true, score = 0, lastWord = "";
+  let solved = false, lastWord = "";
   let lower = false;
   let easy = false;
   try {
@@ -57,7 +56,6 @@
 
     slots = Array(parts.length).fill(null);
     solved = false;
-    firstTry = true;
     nextBtn.hidden = true;
     setMessage("");
     fitK = 1;
@@ -174,19 +172,30 @@
     // Compare text, so identical syllables (MA-MA) work in any order.
     if (textOf(slots) === parts.join("")) {
       solved = true;
-      if (firstTry) score++;
-      scoreEl.textContent = score;
       setMessage(pick(PRAISE), "ok");
       render();
-      nextBtn.hidden = false;
-      nextBtn.focus();
+      if (!stars.right()) {                // a win shows its own screen
+        nextBtn.hidden = false;
+        nextBtn.focus();
+      }
     } else {
-      firstTry = false;
       render();
       void slotsEl.offsetWidth;            // restart the shake animation
       slotsEl.classList.add("wrong");
       setMessage(pick(RETRY), "bad");
+      stars.wrong();                       // pauses, then returnMisplaced()
     }
+  }
+
+  // After a wrong answer (and the pause), send the misplaced tiles back to the
+  // pool and keep the correct ones, so fixing the word never needs a "wrong"
+  // in-between arrangement. Compares text, so MA-MA works in any order.
+  function returnMisplaced() {
+    if (solved || slots.includes(null)) return;
+    slots.forEach((id, i) => { if (tiles[id].text !== parts[i]) moveToPool(id); });
+    slotsEl.classList.remove("wrong");
+    setMessage("");
+    render();
   }
 
   // ---------- drag & drop (pointer events: mouse + touch) ----------
@@ -197,7 +206,7 @@
 
   function startDrag(e) {
     e.preventDefault();
-    if (drag || e.button !== 0 || !e.isPrimary) return;
+    if (drag || e.button !== 0 || !e.isPrimary || stars.locked) return;
     const src = e.currentTarget;
     const rect = src.getBoundingClientRect();
     drag = {
@@ -295,5 +304,6 @@
     newRound();
   });
   nextBtn.addEventListener("click", newRound);
+  const stars = createStars({ game: "skiemenys", onNewRound: newRound, onUnlock: returnMisplaced });
   newRound();
 })();
