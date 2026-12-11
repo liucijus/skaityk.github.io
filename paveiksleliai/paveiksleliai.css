@@ -1,0 +1,68 @@
+/* Builds on ../skiemenys/raides.css */
+
+/* Fit to screen: paveiksleliai.js sets --fit (below 1) when the game is taller
+   than the visible area; every size below scales with it. */
+:root {
+  --fit: 1;
+  font-size: calc(100% * var(--fit));
+  --letter: clamp(2rem, calc(9vw * var(--fit)), 3.6rem);
+  --pic: clamp(3.5rem, calc(22vw * var(--fit)), 6rem);
+}
+h1 { font-size: clamp(1.3rem, calc(5vw * var(--fit)), 2rem); }
+main { align-self: flex-start; }   /* content height, so it can be measured */
+
+/* The word to read, in one card. Long words may break, but only between letters. */
+.read {
+  display: inline-block;
+  max-width: 100%;
+  margin: .5rem 0 1.5rem;
+  padding: .15em .6em;
+  font-size: var(--letter);
+  font-weight: 700;
+  letter-spacing: .06em;
+  overflow-wrap: anywhere;
+  background: var(--box);
+  border: 3px solid var(--edge);
+  border-bottom-width: 7px;
+  border-radius: 18px;
+}
+.read.win { color: #fff; background: var(--ok); border-color: #2c7a42; }
+
+/* Pictures: 2 × 2. */
+.options.pics {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: center;
+  gap: .9rem;
+}
+.options.pics button {
+  width: calc(var(--pic) * 1.6);
+  height: calc(var(--pic) * 1.45);
+  font-size: var(--pic);
+  line-height: 1;
+  background: #fff;
+  border-color: var(--edge);
+}
+.options.pics button.nope { animation: shake .4s; background: #f3c4c2; border-color: var(--bad); }
+.options.pics button.wrong { background: #eee; border-color: #ccc; opacity: .35; filter: grayscale(1); }
+.options.pics button.right { background: #d6f0dc; border-color: var(--ok); }
+.options.pics button.fade { opacity: .25; }
+.options.pics button:focus-visible { outline: 4px solid #6aa0ff; outline-offset: 2px; }
+
+[hidden] { display: none !important; }
+
+.toggles { display: flex; gap: .5rem; }
+#easy { background: #fff; color: var(--ink); border: 2px solid var(--ink); }
+#easy[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
+#easy[aria-pressed="true"]::before { content: "✓ "; }
+
+.left { display: flex; align-items: center; gap: .8rem; }
+.home {
+  font-size: 1.5rem;
+  line-height: 1;
+  padding: .25rem .4rem;
+  border-radius: 10px;
+  text-decoration: none;
+  background: #fff;
+  border: 2px solid var(--edge);
+}

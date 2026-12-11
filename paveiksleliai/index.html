@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perskaityk ir rask paveikslėlį</title>
+  <link rel="stylesheet" href="../skiemenys/raides.css">
+  <link rel="stylesheet" href="../zvaigzdes.css">
+  <link rel="stylesheet" href="paveiksleliai.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#fdf6e3">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Paveikslėliai">
+  <meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="left">
+        <a class="home" href="../index.html" title="Visi žaidimai" aria-label="Visi žaidimai">🏠</a>
+        <div id="stars" class="stars"></div>
+      </div>
+      <div class="toggles">
+        <button id="easy" class="small" aria-pressed="false" title="Tik skiemenys iš 2 raidžių">Lengvi žodžiai</button>
+        <button id="case" class="small" title="Didžiosios / mažosios raidės">abc</button>
+      </div>
+    </header>
+
+    <h1>Perskaityk ir rask paveikslėlį</h1>
+
+    <div id="word" class="read" aria-live="polite"></div>
+    <div id="options" class="options pics" aria-label="Paveikslėliai"></div>
+
+    <p id="message" class="message" aria-live="polite"></p>
+    <button id="next" class="next" hidden>Toliau ➜</button>
+  </main>
+
+  <script src="../skiemenys/lt-syllables.js"></script>
+  <script src="../zvaigzdes.js"></script>
+  <script src="paveiksleliai.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" });
+  </script>
+</body>
+</html>

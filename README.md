@@ -4,6 +4,8 @@
 
 - [Skiemenys](skiemenys/) — sudėk žodį iš skiemenų.
 - [Balsės](balses/) — įrašyk trūkstamas balses į žodį, suskirstytą skiemenimis.
+- [Paveikslėliai](paveiksleliai/) — perskaityk žodį ir rask jo paveikslėlį
+  (kiti paveikslėliai — žodžiai, prasidedantys panašiai).
 
 ## Adding a game
 
