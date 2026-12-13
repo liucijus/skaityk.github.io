@@ -2,6 +2,8 @@
 
 Žaidimai vaikams, mokantis skaityti lietuviškai.
 
+- [Mišrus](misrus/) — visi žaidimai pakaitomis: kiekvienas žodis iš kito
+  žaidimo, žvaigždutės bendros.
 - [Skiemenys](skiemenys/) — sudėk žodį iš skiemenų.
 - [Balsės](balses/) — įrašyk trūkstamas balses į žodį, suskirstytą skiemenimis.
 - [Paveikslėliai](paveiksleliai/) — perskaityk žodį ir rask jo paveikslėlį
@@ -17,3 +19,6 @@
    `<div id="stars" class="stars"></div>` in the header and call
    `createStars({ game, onNewRound })`: `stars.right()` when a word is solved,
    `stars.wrong()` on a mistake, and ignore input while `stars.locked`.
+5. To join Mišrus, include `../misrus/misrus.js`, use `MIX.key(game)` for the
+   stars and easy-mode keys, go to the next word with `MIX.next(game)` when
+   `MIX.on`, and add the game to `GAMES` in `misrus/misrus.js`.

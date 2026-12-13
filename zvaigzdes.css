@@ -1,5 +1,8 @@
 /* Stars and levels (zvaigzdes.js), shared by every game. */
 
+/* Smooth page swaps, e.g. between games in Mišrus. */
+@view-transition { navigation: auto; }
+
 .stars {
   position: relative;
   display: flex;

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mišrus</title>
+  <link rel="stylesheet" href="../skaityk.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#fdf6e3">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Mišrus">
+  <meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+  <!-- Mixed game: starts a random game in mixed mode (see misrus.js). -->
+  <script src="misrus.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" });
+    MIX.go(MIX.GAMES[Math.floor(Math.random() * MIX.GAMES.length)]);
+  </script>
+</body>
+</html>

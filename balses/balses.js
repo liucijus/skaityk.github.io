@@ -21,11 +21,11 @@
   let gaps = [];      // the gap letter objects, in reading order
   let active = 0;     // index into gaps
   let options = [];   // vowel letters offered
-  let solved = false, lastWord = "";
+  let solved = false, lastWord = MIX.lastWord;
   let lower = false, easy = false;
   try {
     lower = localStorage.getItem("raides-lower") === "1";
-    easy = localStorage.getItem("balses-easy") === "1";
+    easy = localStorage.getItem(MIX.key("balses") + "-easy") === "1";
   } catch {}
 
   // Easy mode: only words where every syllable is exactly 2 letters (one vowel each).
@@ -51,6 +51,7 @@
     let entry;
     do { entry = pick(list); } while (list.length > 1 && entry[0] === lastWord);
     lastWord = entry[0];
+    MIX.remember(lastWord);
     pictureEl.textContent = entry[1];
 
     gaps = [];
@@ -216,7 +217,7 @@
   document.addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (solved) {
-      if (e.key === "Enter" && !nextBtn.hidden && document.activeElement !== nextBtn) newRound();
+      if (e.key === "Enter" && !nextBtn.hidden && document.activeElement !== nextBtn) next();
       return;
     }
     const k = e.key.toUpperCase();
@@ -232,10 +233,12 @@
   });
   easyBtn.addEventListener("click", () => {
     easy = !easy;
-    try { localStorage.setItem("balses-easy", easy ? "1" : "0"); } catch {}
+    try { localStorage.setItem(MIX.key("balses") + "-easy", easy ? "1" : "0"); } catch {}
     newRound();
   });
-  nextBtn.addEventListener("click", newRound);
-  const stars = createStars({ game: "balses", onNewRound: newRound });
+  // Mixed mode (../misrus/misrus.js): the next word comes from another game.
+  const next = MIX.on ? () => MIX.next("balses") : newRound;
+  nextBtn.addEventListener("click", next);
+  const stars = createStars({ game: MIX.key("balses"), onNewRound: next });
   newRound();
 })();
