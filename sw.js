@@ -1,7 +1,7 @@
 // One service worker for the whole site, so the landing page and every game
 // work offline. Bump VERSION whenever any cached file changes so installed
 // apps update. When adding a game, list its files here too.
-const VERSION = "skaityk-v6";
+const VERSION = "skaityk-v7";
 const FILES = [
   "./",
   "index.html",
@@ -13,6 +13,15 @@ const FILES = [
   "icon-512.png",
   "icon-512-maskable.png",
   "apple-touch-icon.png",
+
+  "misrus/",
+  "misrus/index.html",
+  "misrus/misrus.js",
+  "misrus/manifest.webmanifest",
+  "misrus/icon-192.png",
+  "misrus/icon-512.png",
+  "misrus/icon-512-maskable.png",
+  "misrus/apple-touch-icon.png",
 
   "skiemenys/",
   "skiemenys/index.html",

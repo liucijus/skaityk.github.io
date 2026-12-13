@@ -14,12 +14,12 @@
   let tiles = [];   // [{ id, text }]
   let slots = [];   // slots[i] = tile id or null
   let pool = [];    // tile ids in display order
-  let solved = false, lastWord = "";
+  let solved = false, lastWord = MIX.lastWord;
   let lower = false;
   let easy = false;
   try {
     lower = localStorage.getItem("raides-lower") === "1";
-    easy = localStorage.getItem("skiemenys-easy") === "1";
+    easy = localStorage.getItem(MIX.key("skiemenys") + "-easy") === "1";
   } catch {}
 
   // Easy mode: only words where every syllable is exactly 2 letters.
@@ -46,6 +46,7 @@
     let entry;
     do { entry = pick(list); } while (list.length > 1 && entry[0] === lastWord);
     lastWord = entry[0];
+    MIX.remember(lastWord);
     parts = entry[0].split("-");
     pictureEl.textContent = entry[1];
 
@@ -300,10 +301,12 @@
   });
   easyBtn.addEventListener("click", () => {
     easy = !easy;
-    try { localStorage.setItem("skiemenys-easy", easy ? "1" : "0"); } catch {}
+    try { localStorage.setItem(MIX.key("skiemenys") + "-easy", easy ? "1" : "0"); } catch {}
     newRound();
   });
-  nextBtn.addEventListener("click", newRound);
-  const stars = createStars({ game: "skiemenys", onNewRound: newRound, onUnlock: returnMisplaced });
+  // Mixed mode (../misrus/misrus.js): the next word comes from another game.
+  const next = MIX.on ? () => MIX.next("skiemenys") : newRound;
+  nextBtn.addEventListener("click", next);
+  const stars = createStars({ game: MIX.key("skiemenys"), onNewRound: next, onUnlock: returnMisplaced });
   newRound();
 })();

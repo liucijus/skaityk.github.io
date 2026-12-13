@@ -48,11 +48,11 @@
 
   let target = null;  // [word, picture]
   let options = [];   // [{ entry, wrong }]
-  let solved = false, lastWord = "";
+  let solved = false, lastWord = MIX.lastWord;
   let lower = false, easy = false;
   try {
     lower = localStorage.getItem("raides-lower") === "1";
-    easy = localStorage.getItem("paveiksleliai-easy") === "1";
+    easy = localStorage.getItem(MIX.key("paveiksleliai") + "-easy") === "1";
   } catch {}
 
   // Easy mode: only words where every syllable is exactly 2 letters.
@@ -104,6 +104,7 @@
     const list = wordList();
     do { target = pick(list); } while (list.length > 1 && target[0] === lastWord);
     lastWord = target[0];
+    MIX.remember(lastWord);
     options = shuffle([target, ...distractors(target)]).map(entry => ({ entry, wrong: false }));
     solved = false;
     nextBtn.hidden = true;
@@ -214,7 +215,7 @@
   document.addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (solved) {
-      if (e.key === "Enter" && !nextBtn.hidden && document.activeElement !== nextBtn) newRound();
+      if (e.key === "Enter" && !nextBtn.hidden && document.activeElement !== nextBtn) next();
       return;
     }
     const n = Number(e.key);
@@ -230,10 +231,12 @@
   });
   easyBtn.addEventListener("click", () => {
     easy = !easy;
-    try { localStorage.setItem("paveiksleliai-easy", easy ? "1" : "0"); } catch {}
+    try { localStorage.setItem(MIX.key("paveiksleliai") + "-easy", easy ? "1" : "0"); } catch {}
     newRound();
   });
-  nextBtn.addEventListener("click", newRound);
-  const stars = createStars({ game: "paveiksleliai", onNewRound: newRound });
+  // Mixed mode (../misrus/misrus.js): the next word comes from another game.
+  const next = MIX.on ? () => MIX.next("paveiksleliai") : newRound;
+  nextBtn.addEventListener("click", next);
+  const stars = createStars({ game: MIX.key("paveiksleliai"), onNewRound: next });
   newRound();
 })();
