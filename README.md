@@ -22,3 +22,7 @@
 5. To join Mišrus, include `../misrus/misrus.js`, use `MIX.key(game)` for the
    stars and easy-mode keys, go to the next word with `MIX.next(game)` when
    `MIX.on`, and add the game to `GAMES` in `misrus/misrus.js`.
+
+## License
+
+Copyright 2026 Vaidas Pilkauskas. Licensed under the [Apache License 2.0](LICENSE).
