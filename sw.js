@@ -1,7 +1,7 @@
 // One service worker for the whole site, so the landing page and every game
 // work offline. Bump VERSION whenever any cached file changes so installed
 // apps update. When adding a game, list its files here too.
-const VERSION = "skaityk-v7";
+const VERSION = "skaityk-v8";
 const FILES = [
   "./",
   "index.html",
