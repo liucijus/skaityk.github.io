@@ -19,6 +19,8 @@
     { "name": "Mišrus", "url": "misrus/", "icons": [{ "src": "misrus/icon-192.png", "sizes": "192x192" }] },
     { "name": "Skiemenys", "url": "skiemenys/", "icons": [{ "src": "skiemenys/icon-192.png", "sizes": "192x192" }] },
     { "name": "Balsės", "url": "balses/", "icons": [{ "src": "balses/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Paveikslėliai", "url": "paveiksleliai/", "icons": [{ "src": "paveiksleliai/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Paveikslėliai", "url": "paveiksleliai/", "icons": [{ "src": "paveiksleliai/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Veiksmai", "url": "veiksmai/", "icons": [{ "src": "veiksmai/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Kas vyksta", "url": "kas-vyksta/", "icons": [{ "src": "kas-vyksta/icon-192.png", "sizes": "192x192" }] }
   ]
 }

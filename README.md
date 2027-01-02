@@ -8,6 +8,10 @@
 - [Balsės](balses/) — įrašyk trūkstamas balses į žodį, suskirstytą skiemenimis.
 - [Paveikslėliai](paveiksleliai/) — perskaityk žodį ir rask jo paveikslėlį
   (kiti paveikslėliai — žodžiai, prasidedantys panašiai).
+- [Veiksmai](veiksmai/) — perskaityk veiksmo žodį („skrenda“) ir rask jo
+  paveikslėlį (✈️).
+- [Kas vyksta](kas-vyksta/) — atvirkščiai: pažiūrėk į paveikslėlį ir rask
+  veiksmo žodį. Žodžiai ir kodas bendri, `veiksmai/` aplanke.
 
 ## Adding a game
 
