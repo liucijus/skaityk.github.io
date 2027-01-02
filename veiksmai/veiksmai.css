@@ -1,0 +1,43 @@
+/* Veiksmai and Kas vyksta. Builds on ../paveiksleliai/paveiksleliai.css */
+
+/* Syllables: a long word may wrap only between them. */
+.syl { white-space: nowrap; }
+.sep { margin: 0 .06em; opacity: .4; }
+
+/* A picture made of two emojis has to fit in the same card as a single one. */
+.options.pics button.two { font-size: calc(var(--pic) * .5); white-space: nowrap; }
+
+/* Kas vyksta: the picture is the question... */
+.read.pic {
+  padding: .1em .35em;
+  font-size: clamp(4.5rem, calc(26vw * var(--fit)), 8rem);
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.read.pic.win { background: #d6f0dc; border-color: var(--ok); }
+
+/* ...and the words are the answers: one under another on phones, so long
+   words stay big, 2 × 2 where there is room. */
+.options.words {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem);
+  justify-content: center;
+  gap: .7rem;
+}
+@media (min-width: 40rem) {
+  .options.words { grid-template-columns: repeat(2, minmax(0, 21rem)); }
+}
+.options.words button {
+  width: 100%;
+  height: auto;
+  padding: .3em .2em;
+  font-size: clamp(1.3rem, calc(7vw * var(--fit)), 2.2rem);
+  line-height: 1.2;
+  letter-spacing: .04em;
+}
+.options.words button.nope { animation: shake .4s; }
+.options.words button.wrong { animation: none; background: #eee; border-color: #ccc; opacity: .45; }
+.options.words button.nope.wrong { animation: shake .4s; }
+.options.words button.fade { opacity: .3; }
+.options.words button:focus-visible { outline: 4px solid #6aa0ff; outline-offset: 2px; }

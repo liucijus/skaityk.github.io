@@ -11,7 +11,7 @@
 //   localStorage key for easy mode: MIX.key("balses") + "-easy"
 //   lastWord: start from MIX.lastWord, call MIX.remember(word) after picking.
 const MIX = (() => {
-  const GAMES = ["skiemenys", "balses", "paveiksleliai"];
+  const GAMES = ["skiemenys", "balses", "paveiksleliai", "veiksmai", "kas-vyksta"];
   const on = new URLSearchParams(location.search).has("mix");
   const LAST = "misrus-last";
 

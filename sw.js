@@ -1,7 +1,7 @@
 // One service worker for the whole site, so the landing page and every game
 // work offline. Bump VERSION whenever any cached file changes so installed
 // apps update. When adding a game, list its files here too.
-const VERSION = "skaityk-v8";
+const VERSION = "skaityk-v9";
 const FILES = [
   "./",
   "index.html",
@@ -53,7 +53,26 @@ const FILES = [
   "paveiksleliai/icon-192.png",
   "paveiksleliai/icon-512.png",
   "paveiksleliai/icon-512-maskable.png",
-  "paveiksleliai/apple-touch-icon.png"
+  "paveiksleliai/apple-touch-icon.png",
+
+  "veiksmai/",
+  "veiksmai/index.html",
+  "veiksmai/veiksmai.css",
+  "veiksmai/lt-actions.js",
+  "veiksmai/veiksmai.js",
+  "veiksmai/manifest.webmanifest",
+  "veiksmai/icon-192.png",
+  "veiksmai/icon-512.png",
+  "veiksmai/icon-512-maskable.png",
+  "veiksmai/apple-touch-icon.png",
+
+  "kas-vyksta/",
+  "kas-vyksta/index.html",
+  "kas-vyksta/manifest.webmanifest",
+  "kas-vyksta/icon-192.png",
+  "kas-vyksta/icon-512.png",
+  "kas-vyksta/icon-512-maskable.png",
+  "kas-vyksta/apple-touch-icon.png"
 ];
 
 self.addEventListener("install", (e) => {
